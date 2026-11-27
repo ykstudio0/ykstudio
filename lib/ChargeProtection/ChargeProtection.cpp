@@ -107,3 +107,8 @@ void ChargeProtection::Update()
         s_inhibit ? HIGH : LOW
     );
 }
+
+bool ChargeProtection::IsInhibited()
+{
+    return s_inhibit;
+}

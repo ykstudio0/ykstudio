@@ -19,6 +19,7 @@
 #include "ReverseChargeTypes.h"
 #include "VehicleBatteryCoordinator.h"
 #include "GNSSService.h"
+#include "ChargeProtection.h"
 
 namespace SVEMS::Telemetry
 {
@@ -121,6 +122,11 @@ namespace SVEMS::Telemetry
         
         data.battery.online =
             DataManager::Battery.status.online;
+
+        // GPIO42 HIGH = 충전 차단
+        // GPIO42 LOW  = 충전 허용
+        data.battery.chargeProtectionActive =
+            ChargeProtection::IsInhibited();
 
         // Load
         data.load.voltage =

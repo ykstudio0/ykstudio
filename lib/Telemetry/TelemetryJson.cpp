@@ -158,6 +158,12 @@ namespace SVEMS::Telemetry
         battery["online"] =
             data.battery.online;
 
+        // PowerBank 충전 보호 상태
+        // true  = 충전 차단 (GPIO42 HIGH)
+        // false = 충전 허용 (GPIO42 LOW)
+        battery["chargeProtectionActive"] =
+            data.battery.chargeProtectionActive;
+
         //---------------------------------------------------------
         // Load
         //---------------------------------------------------------

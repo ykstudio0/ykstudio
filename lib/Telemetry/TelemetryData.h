@@ -72,6 +72,9 @@ namespace SVEMS::Telemetry
         };
 
         bool online = false;
+
+        // PowerBank 충전 보호 상태
+        bool chargeProtectionActive = false;
     };
 
     struct LoadData

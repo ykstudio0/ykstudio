@@ -15,6 +15,9 @@ public:
     static void Begin();
     static void Update();
 
+    // 현재 충전 차단 상태 조회
+    static bool IsInhibited();
+
 private:
     static bool s_inhibit;
     static bool s_overVoltageLatched;
