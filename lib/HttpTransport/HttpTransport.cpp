@@ -451,12 +451,18 @@ namespace SVEMS::Transport
             return false;
         }
 
+        static HTTPClient http;
+
         //---------------------------------------------------------
         // WiFi Check
         //---------------------------------------------------------
 
         if (!SVEMS::Service::WiFiService::IsConnected())
         {
+            http.setReuse(false);
+
+            http.end();
+
             const uint32_t now =
                 millis();
 
@@ -495,7 +501,7 @@ namespace SVEMS::Transport
 
         const uint32_t perfStartMs = millis();
 
-        HTTPClient http;
+        http.setReuse(true);
 
         http.setConnectTimeout(
             3000);
@@ -535,6 +541,10 @@ namespace SVEMS::Transport
                 "HTTP",
                 "Begin Failed");
 
+            http.setReuse(false);
+
+            http.end();
+
             return false;
         }
 
@@ -558,6 +568,15 @@ namespace SVEMS::Transport
         const int httpCode =
             http.POST(
                 String(payload));
+
+        //---------------------------------------------------------
+        // Consume HTTP Response Body
+        //---------------------------------------------------------
+
+        if (httpCode > 0)
+        {
+            http.getString();
+        }
 
         const uint32_t perfPostEndMs = millis();
 
@@ -664,6 +683,8 @@ namespace SVEMS::Transport
         Logger::Warning(
             "HTTP",
             message);
+
+        http.setReuse(false);
 
         http.end();
 

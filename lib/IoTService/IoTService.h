@@ -33,7 +33,7 @@ namespace SVEMS::Service
 
         // Telemetry Update Interval
         static constexpr uint32_t
-            UPDATE_INTERVAL_MS = 5000UL;
+            UPDATE_INTERVAL_MS = 1000UL;
 
         // Telemetry Debug Log Interval
         static constexpr uint32_t
