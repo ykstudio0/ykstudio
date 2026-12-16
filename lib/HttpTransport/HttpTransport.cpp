@@ -493,6 +493,8 @@ namespace SVEMS::Transport
         // HTTP Begin
         //---------------------------------------------------------
 
+        const uint32_t perfStartMs = millis();
+
         HTTPClient http;
 
         http.setConnectTimeout(
@@ -551,9 +553,37 @@ namespace SVEMS::Transport
         // only inside HttpWorker on Core 0.
         //---------------------------------------------------------
 
+        const uint32_t perfPostStartMs = millis();
+
         const int httpCode =
             http.POST(
                 String(payload));
+
+        const uint32_t perfPostEndMs = millis();
+
+        //---------------------------------------------------------
+        // HTTP Performance Check
+        //---------------------------------------------------------
+
+        char perfMessage[128];
+
+        snprintf(
+            perfMessage,
+            sizeof(perfMessage),
+            "SIZE=%u B BEGIN=%lu ms POST=%lu ms TOTAL=%lu ms CODE=%d",
+            static_cast<unsigned>(strlen(payload)),
+            static_cast<unsigned long>(
+                perfPostStartMs - perfStartMs),
+            static_cast<unsigned long>(
+                perfPostEndMs - perfPostStartMs),
+            static_cast<unsigned long>(
+                perfPostEndMs - perfStartMs),
+            httpCode
+        );
+
+        Logger::Info(
+            "HTTP PERF",
+            perfMessage);
 
         //---------------------------------------------------------
         // Success

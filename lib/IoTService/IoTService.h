@@ -29,7 +29,14 @@ namespace SVEMS::Service
 
         static uint32_t m_lastUpdate;
 
-        static constexpr uint32_t 
+        static uint32_t m_lastDebugLog;
+
+        // Telemetry Update Interval
+        static constexpr uint32_t
             UPDATE_INTERVAL_MS = 5000UL;
+
+        // Telemetry Debug Log Interval
+        static constexpr uint32_t
+            DEBUG_LOG_INTERVAL_MS = 5000UL;
     };
 }
