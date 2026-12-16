@@ -5,6 +5,6 @@
 #define SVEMS_VERSION_MINOR 8
 #define SVEMS_VERSION_PATCH 6
 
-#define SVEMS_VERSION_STRING "0.9.0"
+#define SVEMS_VERSION_STRING "0.9.1"
 
 #endif
