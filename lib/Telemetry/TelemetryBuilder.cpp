@@ -342,6 +342,76 @@ namespace SVEMS::Telemetry
             );
 
         //---------------------------------------------------------
+        // Vehicle Battery Voltage SOC
+        //---------------------------------------------------------
+
+        data.vehicle.voltageSoc = 0.0f;
+
+        data.vehicle.voltageSocAvailable =
+            VehicleBatteryCoordinator::GetVoltageSocEstimate(
+                data.vehicle.voltageSoc
+            );
+
+        using VoltageSocState =
+            VehicleBatteryVoltageSocEstimator::State;
+
+        const auto voltageSocState =
+            VehicleBatteryCoordinator::GetVoltageSocState();
+
+        data.vehicle.voltageSocValid =
+            data.vehicle.voltageSocAvailable &&
+            voltageSocState == VoltageSocState::Valid;
+
+        //---------------------------------------------------------
+        // Voltage SOC State
+        //---------------------------------------------------------
+
+        switch (voltageSocState)
+        {
+            case VoltageSocState::VehicleActive:
+
+                data.vehicle.voltageSocState =
+                    "VehicleActive";
+
+                break;
+
+            case VoltageSocState::Charging:
+
+                data.vehicle.voltageSocState =
+                    "Charging";
+
+                break;
+
+            case VoltageSocState::Resting:
+
+                data.vehicle.voltageSocState =
+                    "Resting";
+
+                break;
+
+            case VoltageSocState::Sampling:
+
+                data.vehicle.voltageSocState =
+                    "Sampling";
+
+                break;
+
+            case VoltageSocState::Valid:
+
+                data.vehicle.voltageSocState =
+                    "Valid";
+
+                break;
+
+            default:
+
+                data.vehicle.voltageSocState =
+                    "InvalidVoltage";
+
+                break;
+        }
+
+        //---------------------------------------------------------
         // GNSS
         //---------------------------------------------------------
 

@@ -430,6 +430,27 @@ namespace SVEMS::Telemetry
             data.vehicle.socValid;
         
         //---------------------------------------------------------
+        // Vehicle Battery Voltage SOC
+        //---------------------------------------------------------
+
+        if (data.vehicle.voltageSocAvailable)
+        {
+            vehicle["voltageSoc"] =
+                data.vehicle.voltageSoc;
+        }
+        else
+        {
+            vehicle["voltageSoc"] =
+                nullptr;
+        }
+
+        vehicle["voltageSocValid"] =
+            data.vehicle.voltageSocValid;
+
+        vehicle["voltageSocState"] =
+            data.vehicle.voltageSocState;
+
+        //---------------------------------------------------------
         // GNSS
         //---------------------------------------------------------
 

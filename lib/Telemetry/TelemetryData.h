@@ -204,6 +204,16 @@ namespace SVEMS::Telemetry
         // Vehicle Battery SOC
         float soc = 0.0f;
         bool socValid = false;
+
+        // Vehicle Battery Voltage SOC
+        float voltageSoc = 0.0f;
+
+        bool voltageSocAvailable = false;
+
+        bool voltageSocValid = false;
+
+        const char* voltageSocState =
+            "InvalidVoltage";
     };
 
     struct DeviceConfigData

@@ -856,6 +856,11 @@ v0.8.3 원격 업데이트
     - scripts/latest.json
 v0.8.4 Add LED indicator during firmware update
 v0.8.5 Relay Pin Change
+v0.9.1 SVEMS Project — 2026.12.16
+    - 실시간 1초 갱신 기능 구현 완료
+    - HTTPS 통신 성능 개선 완료
+    - 장시간 실환경 안정성 테스트 시작
+    - SVEMS-Remote 갱신 주기 개선은 후속 과제로 진행
 
 v1.0.0 : 차량 실사용 버전(첫 번째 정식 릴리스)
 

@@ -12,6 +12,8 @@
 #include <Arduino.h>
 
 #include "VehicleBatteryService.h"
+#include "VehicleBatteryService.h"
+#include "VehicleBatteryVoltageSocEstimator.h"
 
 class VehicleBatteryCoordinator
 {
@@ -27,8 +29,22 @@ public:
     #endif
 
     static bool GetCurrentSoc(float& soc);
+
+    static bool GetVoltageSoc(
+        float& soc
+    );
+
+    static bool GetVoltageSocEstimate(
+        float& soc
+    );
+
+    static VehicleBatteryVoltageSocEstimator::State
+        GetVoltageSocState();
 private:
     static VehicleBatteryService BatteryService;
+
+    static VehicleBatteryVoltageSocEstimator
+        VoltageSocEstimator;
 
     static bool Ready;
     static bool EngineRunningObserved;

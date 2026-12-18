@@ -76,7 +76,7 @@ namespace SVEMS::Transport
         static TaskHandle_t WorkerTaskHandle;
 
         static constexpr size_t
-            MAX_PAYLOAD_SIZE = 2048U;
+            MAX_PAYLOAD_SIZE = 3072U;
 
         static constexpr uint8_t
             QUEUE_LENGTH = 2U;

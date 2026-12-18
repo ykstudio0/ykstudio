@@ -14,9 +14,14 @@
 #include "VehicleTime.h"
 #include "VehicleCanService.h"
 #include "VehicleInput.h"
+#include "DataManager.h"
+#include "ChargeRelayDriver.h"
 
 VehicleBatteryService
     VehicleBatteryCoordinator::BatteryService;
+
+VehicleBatteryVoltageSocEstimator
+    VehicleBatteryCoordinator::VoltageSocEstimator;
 
 bool VehicleBatteryCoordinator::Ready = false;
 
@@ -73,6 +78,41 @@ bool VehicleBatteryCoordinator::GetCurrentSoc(float& soc)
     }
 
     return false;
+}
+
+//-------------------------------------------------------------
+// GetVoltageSoc
+//-------------------------------------------------------------
+
+bool VehicleBatteryCoordinator::GetVoltageSoc(
+    float& soc)
+{
+    soc = 0.0f;
+
+    if (!Ready)
+    {
+        return false;
+    }
+
+    return VoltageSocEstimator.GetSoc(
+        soc
+    );
+}
+
+//-------------------------------------------------------------
+// GetVoltageSocState
+//-------------------------------------------------------------
+
+VehicleBatteryVoltageSocEstimator::State
+    VehicleBatteryCoordinator::GetVoltageSocState()
+{
+    if (!Ready)
+    {
+        return VehicleBatteryVoltageSocEstimator::
+            State::InvalidVoltage;
+    }
+
+    return VoltageSocEstimator.GetState();
 }
 
 //-------------------------------------------------------------
@@ -143,6 +183,35 @@ void VehicleBatteryCoordinator::Update()
     {
         return;
     }
+
+    //---------------------------------------------------------
+    // Voltage-based SOC estimation
+    //---------------------------------------------------------
+
+    const bool vehicleActive =
+        VehicleInput::IsActive() ||
+        (
+            VehicleCanService::IsEngineRpmFresh() &&
+            VehicleCanService::GetEngineState() ==
+                VehicleEngineState::EngineRunning
+        );
+
+    VoltageSocEstimator.Update(
+        DataManager::VehicleBattery.voltage,
+
+        DataManager::VehicleBattery.status.online,
+
+        vehicleActive,
+
+        SVEMS::Vehicle::ChargeRelayDriver::
+            IsEnabled(),
+
+        millis()
+    );
+
+    //---------------------------------------------------------
+    // Existing IBS-based SOC estimation
+    //---------------------------------------------------------
 
     uint32_t timestamp = 0;
 
@@ -548,6 +617,96 @@ void VehicleBatteryCoordinator::PrintStatus()
         message);
 
     //-------------------------------------------------------------
+    // Voltage SOC diagnostic
+    //-------------------------------------------------------------
+
+    const char* voltageSocStateText =
+        "Unknown";
+
+    using VoltageSocState =
+        VehicleBatteryVoltageSocEstimator::State;
+
+    switch (GetVoltageSocState())
+    {
+        case VoltageSocState::InvalidVoltage:
+
+            voltageSocStateText =
+                "InvalidVoltage";
+
+            break;
+
+        case VoltageSocState::VehicleActive:
+
+            voltageSocStateText =
+                "VehicleActive";
+
+            break;
+
+        case VoltageSocState::Charging:
+
+            voltageSocStateText =
+                "Charging";
+
+            break;
+
+        case VoltageSocState::Resting:
+
+            voltageSocStateText =
+                "Resting";
+
+            break;
+
+        case VoltageSocState::Sampling:
+
+            voltageSocStateText =
+                "Sampling";
+
+            break;
+
+        case VoltageSocState::Valid:
+
+            voltageSocStateText =
+                "Valid";
+
+            break;
+    }
+
+    float voltageSoc = 0.0f;
+
+    char voltageSocMessage[128];
+    
+    if (GetVoltageSocEstimate(voltageSoc))
+    {
+        snprintf(
+            voltageSocMessage,
+            sizeof(voltageSocMessage),
+
+            "Voltage=%.2fV SOC=%.2f%% State=%s",
+
+            DataManager::VehicleBattery.voltage,
+            voltageSoc,
+            voltageSocStateText
+        );
+    }
+    else
+    {
+        snprintf(
+            voltageSocMessage,
+            sizeof(voltageSocMessage),
+
+            "Voltage=%.2fV SOC=N/A State=%s",
+
+            DataManager::VehicleBattery.voltage,
+            voltageSocStateText
+        );
+    }
+
+    Logger::Info(
+        "VEH VSOC",
+        voltageSocMessage
+    );
+
+    //-------------------------------------------------------------
     // Engine stop diagnostic
     //-------------------------------------------------------------
     char stopMessage[128];
@@ -578,6 +737,25 @@ void VehicleBatteryCoordinator::PrintStatus()
     Logger::Info(
         "VEH STOP",
         stopMessage);
+}
+
+//-------------------------------------------------------------
+// GetVoltageSocEstimate
+//-------------------------------------------------------------
+
+bool VehicleBatteryCoordinator::GetVoltageSocEstimate(
+    float& soc)
+{
+    soc = 0.0f;
+
+    if (!Ready)
+    {
+        return false;
+    }
+
+    return VoltageSocEstimator.GetEstimate(
+        soc
+    );
 }
 
 #ifdef VEHICLE_SOC_NVS_TEST
