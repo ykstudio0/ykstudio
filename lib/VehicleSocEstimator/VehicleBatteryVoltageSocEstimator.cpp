@@ -155,14 +155,25 @@ void VehicleBatteryVoltageSocEstimator::Update(
     }
 
     //---------------------------------------------------------
-    // Voltage validation
+    // Voltage sensor validation
     //---------------------------------------------------------
-
-    float instantSoc = 0.0f;
 
     if (
         !voltageOnline ||
-        !Calculate(voltage, instantSoc)
+        !std::isfinite(voltage)
+    )
+    {
+        Reset(State::InvalidVoltage);
+        return;
+    }
+
+    //---------------------------------------------------------
+    // Possible external charging detection
+    //---------------------------------------------------------
+
+    if (
+        voltage >
+            VoltageSocTable[TableSize - 1].voltage
     )
     {
         Reset(State::InvalidVoltage);
@@ -185,15 +196,6 @@ void VehicleBatteryVoltageSocEstimator::Update(
     m_lastUpdateMs = nowMs;
 
     //---------------------------------------------------------
-    // Preliminary SOC during resting
-    //---------------------------------------------------------
-
-    if (!m_restComplete)
-    {
-        m_soc = instantSoc;
-    }
-
-    //---------------------------------------------------------
     // Start resting period
     //---------------------------------------------------------
 
@@ -202,10 +204,6 @@ void VehicleBatteryVoltageSocEstimator::Update(
         m_restStarted = true;
 
         m_restStartMs = nowMs;
-
-        m_state = State::Resting;
-
-        return;
     }
 
     //---------------------------------------------------------
@@ -214,6 +212,23 @@ void VehicleBatteryVoltageSocEstimator::Update(
 
     if (!m_restComplete)
     {
+        //-----------------------------------------------------
+        // Preliminary SOC during resting
+        //-----------------------------------------------------
+
+        if (Calculate(voltage, m_soc))
+        {
+            m_state = State::Resting;
+        }
+        else
+        {
+            m_state = State::InvalidVoltage;
+        }
+
+        //-----------------------------------------------------
+        // Check resting interval
+        //-----------------------------------------------------
+
         if (
             nowMs - m_restStartMs <
                 REST_INTERVAL_MS
@@ -272,16 +287,24 @@ void VehicleBatteryVoltageSocEstimator::Update(
             SAMPLE_COUNT;
 
     //---------------------------------------------------------
-    // Calculate averaged voltage SOC
+    // Calculate averaged voltage
     //---------------------------------------------------------
 
     const float averageVoltage =
         m_voltageSum /
         static_cast<float>(m_sampleCount);
 
+    //---------------------------------------------------------
+    // Validate averaged OCV and calculate SOC
+    //---------------------------------------------------------
+
     if (!Calculate(averageVoltage, m_soc))
     {
-        Reset(State::InvalidVoltage);
+        // Preserve resting state and voltage samples.
+        // Resume SOC estimation when averaged voltage
+        // returns to the valid OCV range.
+
+        m_state = State::InvalidVoltage;
 
         return;
     }
