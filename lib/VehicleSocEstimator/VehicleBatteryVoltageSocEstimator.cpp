@@ -36,6 +36,13 @@ namespace
     constexpr size_t TableSize =
         sizeof(VoltageSocTable) /
         sizeof(VoltageSocTable[0]);
+
+    //---------------------------------------------------------
+    // Preliminary SOC voltage limit
+    //---------------------------------------------------------
+
+    constexpr float
+        MAX_PRELIMINARY_VOLTAGE = 13.20f;
 }
 
 //-------------------------------------------------------------
@@ -168,7 +175,23 @@ void VehicleBatteryVoltageSocEstimator::Update(
     }
 
     //---------------------------------------------------------
-    // Possible external charging detection
+    // Preliminary SOC voltage limit
+    //---------------------------------------------------------
+
+    if (
+        voltage >
+            MAX_PRELIMINARY_VOLTAGE
+    )
+    {
+        Reset(State::InvalidVoltage);
+        return;
+    }
+
+    //---------------------------------------------------------
+    // Possible surface charge
+    //
+    // Voltage exceeds the OCV table range.
+    // Display preliminary SOC without marking it as valid.
     //---------------------------------------------------------
 
     if (
@@ -176,7 +199,16 @@ void VehicleBatteryVoltageSocEstimator::Update(
             VoltageSocTable[TableSize - 1].voltage
     )
     {
-        Reset(State::InvalidVoltage);
+        if (
+            m_restStarted ||
+            m_state != State::Resting
+        )
+        {
+            Reset(State::Resting);
+        }
+
+        m_soc = 100.0f;
+
         return;
     }
 
